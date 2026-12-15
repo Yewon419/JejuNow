@@ -1,0 +1,20 @@
+# Render 무료 인스턴스 GET 깨우기 — UptimeRobot 무료는 HEAD 고정이라 잠든 인스턴스를 못 깨운다
+# (2026-12-11~14 HEAD 핑 중 503 2일 22시간 지속, GET 1회에 복구 실측)
+name: render-wake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: GET /keepalive
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 --retry 2 --retry-delay 20 \
+            https://jejunow-api.onrender.com/keepalive)
+          echo "status=$code"
+          test "$code" = "200"
