@@ -18,6 +18,7 @@ export default async function SharedPlanPage({
   if (!shared) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center px-6 text-center">
+        <Image src="/mascot/oops.webp" alt="" width={112} height={116} unoptimized className="mb-4 h-28 w-auto" />
         <p className="text-sm font-bold tracking-widest text-primary">제주나우</p>
         <h1 className="mt-3 text-xl font-bold text-ink">계획을 불러올 수 없어요</h1>
         <p className="mt-2 text-sm leading-relaxed text-dim">

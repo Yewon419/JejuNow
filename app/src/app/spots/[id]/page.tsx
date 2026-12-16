@@ -180,9 +180,10 @@ export default async function SpotDetailPage({
               </div>
             </>
           ) : (
-            <p className="rounded-card bg-card p-4 text-sm text-dim shadow-card">
-              이 날짜의 예측 데이터가 없습니다.
-            </p>
+            <div className="flex items-center gap-3 rounded-card bg-card p-4 text-sm text-dim shadow-card">
+              <Image src="/mascot/oops.webp" alt="" width={46} height={48} unoptimized className="h-12 w-auto shrink-0" />
+              <p>이 날짜의 예측 데이터가 없습니다.</p>
+            </div>
           )}
         </section>
 

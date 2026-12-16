@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "자주 묻는 질문 — 제주나우",
 };
 
-const FAQ: { q: string; a: string }[] = [
+// 혼잡도 4단계 마스코트 — 한 장의 시트에서 잘라낸 것이라 시트 안 상대 크기(약 0.23배)를 유지한다
+const LEVELS = [
+  { n: 1, label: "여유", w: 63, h: 34 },
+  { n: 2, label: "보통", w: 45, h: 48 },
+  { n: 3, label: "붐빔", w: 42, h: 48 },
+  { n: 4, label: "혼잡", w: 58, h: 42 },
+] as const;
+
+const FAQ: { q: string; a: string; levels?: boolean }[] = [
   {
     q: "혼잡도는 어떻게 계산하나요?",
     a: "현장에서 센 실제 인원이 아니라 공개 통계를 학습해 예측한 값입니다. 한국관광 데이터랩에 쌓인 관광지 검색 수요와 기상 데이터를 학습해 관광지별 수요를 예측하고, 여기에 시간대별 방문 패턴을 결합해 산출합니다.",
@@ -21,6 +30,7 @@ const FAQ: { q: string; a: string }[] = [
   {
     q: "네 단계는 각각 어느 정도인가요?",
     a: "여유, 보통, 붐빔, 혼잡 순서로 진해집니다. 절대 인원 기준이 아니라 그 관광지의 평소 대비 상대적인 수준입니다.",
+    levels: true,
   },
   {
     q: "대안은 어떤 기준으로 추천하나요?",
@@ -77,6 +87,24 @@ export default function FaqPage() {
               </svg>
             </summary>
             <p className="px-4 pb-4 text-sm leading-relaxed text-dim">{item.a}</p>
+            {item.levels ? (
+              <ul className="grid grid-cols-4 gap-2 px-4 pb-4" aria-hidden>
+                {LEVELS.map((lv) => (
+                  <li key={lv.n} className="flex flex-col items-center gap-1.5">
+                    <span className="flex h-14 items-end">
+                      <Image
+                        src={`/mascot/level-${lv.n}.webp`}
+                        alt=""
+                        width={lv.w}
+                        height={lv.h}
+                        unoptimized
+                      />
+                    </span>
+                    <span className="text-xs font-semibold text-ink">{lv.label}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </details>
         ))}
       </div>

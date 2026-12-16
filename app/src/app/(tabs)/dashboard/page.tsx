@@ -8,7 +8,6 @@ import { QuietNearby } from "@/components/QuietNearby";
 import { TasteRecs } from "@/components/TasteRecs";
 import { DASHBOARD_COACH } from "@/lib/coach";
 import {
-  type DayPart,
   formatKstDate,
   kstDayPart,
   kstGreeting,
@@ -23,16 +22,6 @@ import type { Congestion, Spot } from "@/lib/types";
 // ISR로 전환: 렌더된 HTML을 5분간 CDN에서 그대로 내보내 콜드 스타트를 건너뛴다.
 // 시각 의존값(오늘 날짜·현재 시)은 5분마다 재평가되고, 시가 바뀌면 fetch 키가 달라져 새로 조회된다.
 export const revalidate = 300;
-
-// 시간대별 헤더 그라데이션 — 블루 계열만(혼잡도 4색과 충돌 금지). Tailwind JIT가
-// 클래스를 생성하려면 문자열 리터럴이 소스에 있어야 해서 맵으로 나열한다.
-const HERO_GRADIENT: Record<DayPart, string> = {
-  dawn: "bg-gradient-to-b from-[#e4e8f7] via-[#eef1f9] to-bg",
-  morning: "bg-gradient-to-b from-[#d9edfb] via-[#e9f5fd] to-bg",
-  afternoon: "bg-gradient-to-b from-[#d6effa] via-[#e8f6fc] to-bg",
-  evening: "bg-gradient-to-b from-[#e6e8fa] via-[#eff0fb] to-bg",
-  night: "bg-gradient-to-b from-[#dfe3f2] via-[#eceff7] to-bg",
-};
 
 // 인사말 옆 글리프 — 낮엔 해, 밤·새벽엔 달 (heroicons)
 const SUN_PATH =
@@ -70,10 +59,19 @@ export default async function DashboardPage() {
     <main className="px-5">
       {/* 서버 컴포넌트에서 클라이언트 컴포넌트를 그대로 렌더 — 별도 래퍼 불필요 */}
       <CoachMark id="dashboard" steps={DASHBOARD_COACH} />
-      {/* 시간대 그라데이션 히어로 밴드 — 상태바 영역까지 차오르고 bg로 자연스럽게 사라진다 */}
-      <div
-        className={`relative -mx-5 overflow-hidden px-5 pb-4 pt-[calc(0.75rem+env(safe-area-inset-top,0px))] ${HERO_GRADIENT[dayPart]}`}
-      >
+      {/* 마스코트 여행 일러스트 히어로 밴드 — 상태바 영역까지 차오른다. 초점을 아래쪽(75%)에
+          둬 넓은 화면에서도 길 위의 캐릭터가 남고, 상단 스크림이 제목·날짜 대비를 지킨다 */}
+      <div className="relative -mx-5 overflow-hidden px-5 pb-28 pt-[calc(0.75rem+env(safe-area-inset-top,0px))]">
+        <Image
+          src="/mascot/hero.webp"
+          alt=""
+          fill
+          priority
+          unoptimized
+          className="object-cover object-[center_75%]"
+        />
+        <span className="absolute inset-x-0 top-0 h-[68%] bg-gradient-to-b from-white/85 via-white/65 to-transparent" aria-hidden />
+        <span className="absolute inset-x-0 bottom-0 h-6 bg-gradient-to-b from-transparent to-bg" aria-hidden />
       <header className="relative">
         {/* 브랜드 행: 좌측 로고 락업, 우측 날씨·설정 */}
         <div className="flex items-center justify-between">
@@ -123,7 +121,7 @@ export default async function DashboardPage() {
           {kstGreeting()}
         </p>
         <h1 className="mt-1 text-3xl font-bold tracking-tight text-ink">오늘의 제주</h1>
-        <p className="mt-1.5 text-sm text-dim">{formatKstDate(date)}</p>
+        <p className="mt-1.5 text-sm font-medium text-ink/75">{formatKstDate(date)}</p>
       </header>
       </div>
 

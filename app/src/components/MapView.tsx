@@ -537,7 +537,8 @@ export function MapView({
       ) : null}
 
       {status === "loading" ? (
-        <div className="absolute inset-0 z-[5] flex items-center justify-center bg-surface">
+        <div className="absolute inset-0 z-[5] flex flex-col items-center justify-center gap-3 bg-surface">
+          <Image src="/mascot/sleep.webp" alt="" width={88} height={100} unoptimized className="h-24 w-auto" />
           <p className="animate-pulse text-sm text-dim">지도를 불러오는 중…</p>
         </div>
       ) : null}
