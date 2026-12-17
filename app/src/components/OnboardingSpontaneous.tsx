@@ -30,7 +30,7 @@ export function OnboardingSpontaneous() {
   }
 
   return (
-    <div className="mt-8">
+    <div>
       <button
         type="button"
         onClick={allow}

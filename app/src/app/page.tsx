@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { OnboardingGate } from "@/components/OnboardingGate";
 import { TravelerTypeSelect } from "@/components/TravelerTypeSelect";
 
@@ -5,8 +6,11 @@ export default function OnboardingPage() {
   return (
     <OnboardingGate>
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-6 py-12">
-      <header className="pt-8">
-        <p className="text-sm font-bold tracking-widest text-primary">제주나우</p>
+      <header className="pt-2">
+        <div className="flex items-center gap-2.5">
+          <Image src="/mascot/hello.webp" alt="" width={56} height={56} priority unoptimized className="h-14 w-auto" />
+          <p className="text-sm font-bold tracking-widest text-primary">제주나우</p>
+        </div>
         <h1 className="mt-3 text-3xl font-bold leading-snug text-ink">
           어떤
           <br />

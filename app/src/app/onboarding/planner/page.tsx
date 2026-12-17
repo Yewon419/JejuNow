@@ -1,9 +1,12 @@
+import Image from "next/image";
+import { OnboardingBack } from "@/components/OnboardingBack";
 import { OnboardingPlanner } from "@/components/OnboardingPlanner";
 
 export default function PlannerOnboardingPage() {
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-6 pb-12 pt-[calc(4rem+env(safe-area-inset-top,0px))]">
-      <header>
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col px-6 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pt-[calc(1rem+env(safe-area-inset-top,0px))]">
+      <OnboardingBack />
+      <header className="mt-3">
         <p className="text-sm font-bold tracking-widest text-primary">계획 여행자</p>
         <h1 className="mt-3 text-3xl font-bold leading-snug text-ink">
           언제
@@ -15,11 +18,19 @@ export default function PlannerOnboardingPage() {
         </p>
       </header>
 
-      <OnboardingPlanner />
+      {/* 빈 중간 영역을 채우는 장면 일러스트 — 남는 높이만큼만 차지한다 */}
+      <div className="relative my-6 min-h-24 flex-1 overflow-hidden rounded-card shadow-card">
+        <Image
+          src="/mascot/onboarding-planner.webp"
+          alt=""
+          fill
+          priority
+          unoptimized
+          className="object-cover object-[center_70%]"
+        />
+      </div>
 
-      <p className="mt-auto pt-8 text-center text-xs leading-relaxed text-dim/80">
-        날짜는 나중에 언제든 바꿀 수 있어요.
-      </p>
+      <OnboardingPlanner />
     </main>
   );
 }
