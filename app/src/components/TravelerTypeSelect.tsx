@@ -16,6 +16,7 @@ const TYPES = [
     href: "/onboarding/spontaneous",
     image: "/mascot/onboarding-spontaneous.webp",
     position: "object-[50%_85%] [@media(max-height:700px)]:object-[50%_65%]",
+    mirrored: false,
   },
   {
     id: "planner",
@@ -24,7 +25,8 @@ const TYPES = [
     desc: "날짜별 일정 혼잡도를 미리",
     href: "/onboarding/planner",
     image: "/mascot/onboarding-planner.webp",
-    position: "object-[42%_80%]",
+    position: "object-[42%_80%] -scale-x-100",
+    mirrored: true,
   },
 ] as const;
 
@@ -63,11 +65,19 @@ export function TravelerTypeSelect() {
             unoptimized
           />
           <span className="absolute inset-x-0 top-0 h-3/5 bg-gradient-to-b from-black/50 to-transparent" aria-hidden />
-          <span className="absolute inset-x-0 top-0 px-6 pt-5">
+          <span className={`absolute inset-x-0 top-0 px-6 pt-5 ${t.mirrored ? "text-right" : ""}`}>
             <span className="block text-xs font-medium text-white/85">{t.eyebrow}</span>
-            <span className="mt-1 flex items-center gap-2 text-2xl font-bold text-white">
+            <span
+              className={`mt-1 flex items-center gap-2 text-2xl font-bold text-white ${t.mirrored ? "flex-row-reverse" : ""}`}
+            >
               {t.title}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} className="h-5 w-5">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                className={`h-5 w-5 ${t.mirrored ? "-scale-x-100" : ""}`}
+              >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
               </svg>
             </span>

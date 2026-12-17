@@ -6,7 +6,7 @@ export default function SpontaneousOnboardingPage() {
   return (
     <div className="relative min-h-dvh overflow-hidden bg-bg">
       {/* 화면 전체를 채우는 장면 일러스트. 위는 글씨용 스크림, 아래는 버튼 영역으로 페이드 */}
-      <div className="absolute inset-x-0 top-0 h-[85%]" aria-hidden>
+      <div className="absolute inset-x-0 top-0 mx-auto h-[85%] max-w-xl sm:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]" aria-hidden>
         <Image
           src="/mascot/onboarding-spontaneous.webp"
           alt=""
