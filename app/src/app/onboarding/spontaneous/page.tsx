@@ -25,8 +25,7 @@ export default function SpontaneousOnboardingPage() {
         className="relative -mx-6 mb-4 mt-2 min-h-48 flex-1 sm:[mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]"
         aria-hidden
       >
-        <Image src="/mascot/onboarding-spontaneous.webp" alt="" fill priority unoptimized className="object-cover object-[50%_60%]" />
-        <div className="absolute inset-x-0 top-0 h-16 bg-gradient-to-b from-bg to-transparent" />
+        <Image src="/mascot/onboarding-spontaneous.webp" alt="" fill priority unoptimized className="object-cover [mask-image:linear-gradient(to_bottom,transparent,black_4rem)] object-[50%_60%]" />
       </div>
 
       <p className="mb-4 text-center text-xs leading-relaxed text-dim/80">
