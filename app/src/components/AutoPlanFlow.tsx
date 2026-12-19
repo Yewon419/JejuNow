@@ -37,6 +37,7 @@ import {
 import { tapLight, tapMedium } from "@/lib/haptics";
 import { fetchCongestionClient } from "@/lib/supabaseClient";
 import type { Congestion, Journey, ScheduleSlot, Spot } from "@/lib/types";
+import { CandidateDetailSheet } from "./CandidateDetailSheet";
 import { LevelBadge } from "./LevelBadge";
 
 // 현위치가 제주 안일 때만 시작점으로 채택 (autoplan·QuietNearby와 동일 기준)
@@ -94,38 +95,59 @@ function OptionChip({
 }
 
 /** 2지선다 후보 카드 — 홈 캐러셀과 같은 사진 오버레이 문법 */
-function CandidateCard({ cand, onPick }: { cand: Candidate; onPick: () => void }) {
+function CandidateCard({
+  cand,
+  onPick,
+  onDetail,
+}: {
+  cand: Candidate;
+  onPick: () => void;
+  onDetail: () => void;
+}) {
   return (
-    <button
-      type="button"
-      onClick={onPick}
-      className="relative block h-52 w-full cursor-pointer overflow-hidden rounded-card text-left shadow-card transition-transform active:scale-[0.97]"
-    >
-      {cand.spot.image_url ? (
-        <Image
-          src={cand.spot.image_url}
-          alt=""
-          fill
-          sizes="(max-width: 640px) 100vw, 576px"
-          className="object-cover photo-warm"
-          unoptimized={cand.spot.image_url.endsWith(".bmp")}
-        />
-      ) : (
-        <div className="h-full w-full bg-gradient-to-br from-primary to-cta" aria-hidden />
-      )}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/5" aria-hidden />
-      <div className="absolute left-2.5 top-2.5">
-        <LevelBadge level={cand.congestion.level} imputed={cand.congestion.is_imputed} onPhoto />
-      </div>
-      <div className="absolute inset-x-0 bottom-0 p-3">
-        <p className="text-sm font-bold leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">
-          {spotDisplayName(cand.spot.name)}
-        </p>
-        <p className="mt-0.5 text-[11px] text-white/85">
-          {catLabel(cand.spot.cat2)} · {cand.travelKm}km · 약 {cand.travelMin}분
-        </p>
-      </div>
-    </button>
+    <div className="relative">
+      <button
+        type="button"
+        onClick={onPick}
+        className="relative block h-52 w-full cursor-pointer overflow-hidden rounded-card text-left shadow-card transition-transform active:scale-[0.97]"
+      >
+        {cand.spot.image_url ? (
+          <Image
+            src={cand.spot.image_url}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 100vw, 576px"
+            className="object-cover photo-warm"
+            unoptimized={cand.spot.image_url.endsWith(".bmp")}
+          />
+        ) : (
+          <div className="h-full w-full bg-gradient-to-br from-primary to-cta" aria-hidden />
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/5" aria-hidden />
+        <div className="absolute left-2.5 top-2.5">
+          <LevelBadge level={cand.congestion.level} imputed={cand.congestion.is_imputed} onPhoto />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 p-3">
+          <p className="text-sm font-bold leading-snug text-white [text-shadow:0_1px_8px_rgba(0,0,0,0.5)]">
+            {spotDisplayName(cand.spot.name)}
+          </p>
+          <p className="mt-0.5 text-[11px] text-white/85">
+            {catLabel(cand.spot.cat2)} · {cand.travelKm}km · 약 {cand.travelMin}분
+          </p>
+        </div>
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          tapLight();
+          onDetail();
+        }}
+        aria-label={`${spotDisplayName(cand.spot.name)} 자세히 보기`}
+        className="absolute right-2.5 top-2.5 cursor-pointer rounded-lg bg-black/45 px-2.5 py-1.5 text-xs font-semibold text-white backdrop-blur-sm"
+      >
+        자세히
+      </button>
+    </div>
   );
 }
 
@@ -162,6 +184,7 @@ export function AutoPlanFlow({
 
   const [plan, setPlan] = useState<AutoPlanState | null>(null);
   const [offer, setOffer] = useState<PairOffer | null>(null);
+  const [detail, setDetail] = useState<"a" | "b" | null>(null);
   const seedRef = useRef(0);
   const originLabelRef = useRef("내 위치");
   const congCache = useRef(new Map<number, Map<number, Congestion>>());
@@ -286,6 +309,7 @@ export function AutoPlanFlow({
 
   function pick(which: "a" | "b") {
     if (!plan || !offer) return;
+    setDetail(null);
     tapMedium();
     const next = chooseCandidate(plan, offer, which);
     setPlan(next);
@@ -588,8 +612,10 @@ export function AutoPlanFlow({
               <>
                 {/* 세로 배치 — 가로 2열은 하단 공백이 커서 위아래로 (베타 피드백) */}
                 <div className="space-y-3">
-                  <CandidateCard cand={offer.a} onPick={() => pick("a")} />
-                  {offer.b ? <CandidateCard cand={offer.b} onPick={() => pick("b")} /> : null}
+                  <CandidateCard cand={offer.a} onPick={() => pick("a")} onDetail={() => setDetail("a")} />
+                  {offer.b ? (
+                    <CandidateCard cand={offer.b} onPick={() => pick("b")} onDetail={() => setDetail("b")} />
+                  ) : null}
                 </div>
                 {!offer.b ? (
                   <p className="text-xs text-dim">지금 조건에 맞는 곳이 하나뿐이에요.</p>
@@ -620,6 +646,13 @@ export function AutoPlanFlow({
               거리·이동시간은 직선거리 기반 추정이에요. 혼잡도는 도착 시각 예측값 기준.
             </p>
           </div>
+        ) : null}
+
+        {step === "rounds" && offer && detail === "a" ? (
+          <CandidateDetailSheet cand={offer.a} onPick={() => pick("a")} onClose={() => setDetail(null)} />
+        ) : null}
+        {step === "rounds" && offer?.b && detail === "b" ? (
+          <CandidateDetailSheet cand={offer.b} onPick={() => pick("b")} onClose={() => setDetail(null)} />
         ) : null}
 
         {step === "done" && plan ? (

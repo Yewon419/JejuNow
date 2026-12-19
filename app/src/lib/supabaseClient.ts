@@ -37,3 +37,18 @@ export async function fetchSpotDayClient(
     `congestion_pred?select=spot_id,hour,pressure,level,is_imputed&date=eq.${date}&spot_id=eq.${spotId}&order=hour`,
   );
 }
+
+export type SpotDetailExtra = {
+  content_id: string | null;
+  overview: string | null;
+  tel: string | null;
+  homepage: string | null;
+};
+
+/** 목록 조회에 빠진 상세 필드(개요·전화·홈페이지)만 따로 읽는다 — 자동 일정 후보 상세 시트용 */
+export async function fetchSpotDetailClient(spotId: number): Promise<SpotDetailExtra | null> {
+  const rows = await rest<SpotDetailExtra[]>(
+    `spots?select=content_id,overview,tel,homepage&spot_id=eq.${spotId}`,
+  );
+  return rows[0] ?? null;
+}
